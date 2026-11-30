@@ -23,7 +23,13 @@ if ! git diff --quiet HEAD --; then
     exit 1
 fi
 git checkout --detach "$revision"
-docker compose -f docker-compose-prod.yml up -d --build
+# SSM truncates long command output. Keep the end of the build log on failure.
+compose_log=$(mktemp)
+trap 'rm -f "$compose_log"' EXIT
+if ! docker compose -f docker-compose-prod.yml up -d --build >"$compose_log" 2>&1; then
+    tail -c 7000 "$compose_log" >&2
+    exit 1
+fi
 curl --fail --silent --show-error --retry 45 --retry-all-errors \
     --retry-delay 2 --max-time 5 --output /dev/null \
     'http://127.0.0.1/api/v1/theater/movies/?per_page=1'
