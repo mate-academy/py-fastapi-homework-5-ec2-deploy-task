@@ -22,6 +22,15 @@ if ! git diff --quiet HEAD --; then
     echo "The server checkout has uncommitted changes." >&2
     exit 1
 fi
+
+# Reclaim unused build cache before rebuilding on the small EC2 root disk.
+docker buildx prune --all --force --max-used-space 2gb --min-free-space 4gb >/dev/null
+free_kib=$(df --output=avail "$(docker info --format '{{.DockerRootDir}}')" | tail -n 1)
+if (( free_kib < 3 * 1024 * 1024 )); then
+    echo "Deployment requires at least 3 GiB free on the Docker filesystem. Available: ${free_kib} KiB." >&2
+    exit 1
+fi
+
 git checkout --detach "$revision"
 # SSM truncates long command output. Keep the end of the build log on failure.
 compose_log=$(mktemp)

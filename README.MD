@@ -2,8 +2,9 @@
 
 ### Deployment for this fork
 
-1. Use an Ubuntu EC2 instance with Git, Docker Engine, Docker Compose v2, and
-   curl. Clone the fork into `/home/ubuntu/src/py-fastapi-homework-5-ec2-deploy-task`.
+1. Use an Ubuntu EC2 instance with Git, Docker Engine, Docker Compose v2,
+   Docker Buildx, and curl. Clone the fork into
+   `/home/ubuntu/src/py-fastapi-homework-5-ec2-deploy-task`.
    Copy `.env.sample` to `.env` and `docker/nginx/.env.sample` to
    `docker/nginx/.env` and set the production values on the server.
 2. Register the instance with AWS Systems Manager. Create the
@@ -22,6 +23,10 @@
    tested revision to EC2, waits for the command to finish, and checks
    the public movie catalogue. Swagger is available at `/docs` with
    the Nginx credentials.
+
+Before building, the deploy script prunes unused Docker build cache and checks
+that the Docker filesystem has at least 3 GiB free. Production containers
+rotate their logs with Docker's local logging driver.
 
 Welcome to the AWS EC2 deployment guide for our project! This comprehensive tutorial will walk you through the entire process of deploying your application on an AWS EC2 instance. By following these steps, you'll set up a robust and scalable environment tailored to your project's needs.
 
