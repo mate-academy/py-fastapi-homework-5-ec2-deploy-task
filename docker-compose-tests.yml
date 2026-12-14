@@ -23,10 +23,12 @@ services:
     env_file:
       - .env
     depends_on:
-      mailhog:
-        condition: service_started
-      minio:
-        condition: service_healthy
+       mailhog:
+         condition: service_started
+       minio:
+         condition: service_healthy
+       mongodb:
+         condition: service_healthy
     volumes:
       - ./src:/usr/src/fastapi
     networks:
