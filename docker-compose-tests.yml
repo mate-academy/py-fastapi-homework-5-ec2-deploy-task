@@ -7,6 +7,7 @@ services:
     command: [ "pytest", "-s", "-c", "/usr/src/config/pytest.ini",
                "-m", "e2e", "--maxfail=5", "--disable-warnings", "-v", "--tb=short"]
     environment:
+      - PYTHONUNBUFFERED=1
       - PYTHONPATH=/usr/src/fastapi
       - ENVIRONMENT=testing
       - EMAIL_HOST=mailhog_theater_test
@@ -23,12 +24,12 @@ services:
     env_file:
       - .env
     depends_on:
-       mailhog:
-         condition: service_started
-       minio:
-         condition: service_healthy
-       mongodb:
-         condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      minio_mc:
+        condition: service_started
     volumes:
       - ./src:/usr/src/fastapi
     networks:
@@ -71,7 +72,8 @@ services:
       context: .
       dockerfile: docker/minio_mc/Dockerfile
     container_name: minio_mc_theater_test
-    command: [ "/bin/sh", "-c", "/commands/setup_minio.sh" ]
+    command: >
+      sh -c "/commands/setup_minio.sh && tail -f /dev/null"
     depends_on:
       minio:
         condition: service_healthy
@@ -94,11 +96,11 @@ services:
     ports:
       - "27017:27017"
     healthcheck:
-      test: [ "CMD", "mongosh", "--eval", "db.adminCommand('ping')" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
+        test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+        interval: 5s
+        timeout: 5s
+        retries: 10
+        start_period: 10s
     networks:
       - theater_network_test
 
