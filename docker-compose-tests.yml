@@ -87,7 +87,6 @@ services:
   mongodb:
     image: mongo:7
     command: [ "--wiredTigerCacheSizeGB", "0.25" ]
-    mem_limit: 512m
     container_name: mongodb
     restart: always
     env_file:
