@@ -1,6 +1,6 @@
 services:
   db:
-    image: 'postgres:17'
+    image: "postgres:17"
     container_name: postgres_theater
     env_file:
       - .env
@@ -12,7 +12,11 @@ services:
     networks:
       - theater_network
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB -h 127.0.0.1 || exit 1" ]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB -h 127.0.0.1 || exit 1",
+        ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -37,7 +41,7 @@ services:
     restart: always
     build: .
     container_name: backend_theater
-    command: [ "/bin/bash", "/commands/run_web_server_prod.sh" ]
+    command: ["/bin/bash", "/commands/run_web_server_prod.sh"]
     env_file:
       - .env
     environment:
@@ -80,7 +84,8 @@ services:
       context: .
       dockerfile: ./docker/mailhog/Dockerfile
     container_name: mailhog_theater
-    command: ["/bin/bash", "-c", "/commands/setup_mailhog_auth.sh && /go/bin/MailHog"]
+    command:
+      ["/bin/bash", "-c", "/commands/setup_mailhog_auth.sh && /go/bin/MailHog"]
     ports:
       - "8025:8025"
       - "1025:1025"
@@ -92,7 +97,7 @@ services:
       - theater_network
 
   minio:
-    image: minio/minio:latest
+    image: pgsty/silo:RELEASE.2026-12-26T00-00-00Z
     container_name: minio-theater
     command: server --console-address ":9001" /data
     ports:
@@ -103,7 +108,7 @@ services:
     volumes:
       - minio_data:/data
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -152,7 +157,7 @@ services:
     volumes:
       - mongo_data:/data/db
     healthcheck:
-      test: [ "CMD", "mongosh", "--eval", "db.adminCommand('ping')" ]
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 10s
       timeout: 5s
       retries: 5
